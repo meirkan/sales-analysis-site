@@ -1,0 +1,156 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <title>Сатылым Талдау</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial;
+            background: linear-gradient(135deg,#141e30,#243b55);
+            color: white;
+            text-align: center;
+        }
+
+        h1 {
+            margin-top: 30px;
+            font-size: 35px;
+        }
+
+        p {
+            font-size: 18px;
+            opacity: 0.8;
+        }
+
+        input {
+            margin-top: 20px;
+            padding: 10px;
+        }
+
+        button {
+            padding: 12px 25px;
+            margin-top: 15px;
+            border: none;
+            border-radius: 10px;
+            background: #ff9800;
+            color: white;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+            button:hover {
+                background: #e68900;
+            }
+
+        .card {
+            width: 350px;
+            margin: auto;
+            margin-top: 20px;
+            background: rgba(255,255,255,0.1);
+            padding: 20px;
+            border-radius: 15px;
+        }
+
+        canvas {
+            margin-top: 30px;
+            background: white;
+            border-radius: 10px;
+            padding: 10px;
+        }
+
+        a {
+            color: #00c6ff;
+            text-decoration: none;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>📊 Сатылым Деректерін Талдау Жүйесі</h1>
+
+    <p>CSV файл жүктеңіз (Өнім, Саны, Бағасы)</p>
+
+    <input type="file" id="fileInput">
+    <br>
+
+    <button onclick="analyzeFile()">Талдау жасау</button>
+
+    <div class="card" id="result"></div>
+
+    <canvas id="chart" width="500" height="250"></canvas>
+
+    <br><br>
+
+    <a href="index.html">⬅ Басты бетке қайту</a>
+
+    <script>
+        let chart;
+
+        function analyzeFile() {
+            const file = document.getElementById("fileInput").files[0];
+
+            if (!file) {
+                alert("Файл таңдаңыз!");
+                return;
+            }
+
+            const reader = new FileReader();
+
+            reader.onload = function (e) {
+                const rows = e.target.result.split("\n");
+
+                let products = [];
+                let quantities = [];
+                let totalRevenue = 0;
+
+                rows.forEach(row => {
+                    let cols = row.split(",");
+
+                    if (cols.length === 3) {
+                        let product = cols[0];
+                        let qty = Number(cols[1]);
+                        let price = Number(cols[2]);
+
+                        products.push(product);
+                        quantities.push(qty);
+
+                        totalRevenue += qty * price;
+                    }
+                });
+
+                let totalSales = quantities.reduce((a, b) => a + b, 0);
+                let maxSale = Math.max(...quantities);
+                let bestProduct = products[quantities.indexOf(maxSale)];
+
+                document.getElementById("result").innerHTML =
+                    "📦 Жалпы сатылым: " + totalSales + "<br>" +
+                    "💰 Жалпы табыс: " + totalRevenue + " ₸<br>" +
+                    "🏆 Ең көп сатылған өнім: " + bestProduct;
+
+                if (chart) {
+                    chart.destroy();
+                }
+
+                let ctx = document.getElementById("chart");
+
+                chart = new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: products,
+                        datasets: [{
+                            label: 'Сатылым саны',
+                            data: quantities,
+                            backgroundColor: '#00c6ff'
+                        }]
+                    }
+                });
+            }
+
+            reader.readAsText(file);
+        }
+    </script>
+
+</body>
+</html>
